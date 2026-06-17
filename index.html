@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Portfólio com Mapa Interativo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --bg-color: #1e1b4b;
+            --text-color: #f1f5f9;
+            --card-bg: #2e1065;
+            --transition: all 0.3s ease;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+        }
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px 20px 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+        .profession {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 30px;
+            display: block;
+        }
+        /* MAPA INTERATIVO */
+        .map {
+            position: relative;
+            background: linear-gradient(135deg, #2e1065, #1e1b4b);
+            border-radius: 20px;
+            height: 400px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        /* Ícones das fases */
+        .stage {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border: 3px solid #7dd3fc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            font-weight: 700;
+            color: #ffffff;
+            user-select: none;
+            backdrop-filter: blur(4px);
+        }
+        .stage:hover {
+            transform: scale(1.2) rotate(10deg);
+            box-shadow: 0 0 20px rgba(125, 211, 252, 0.4);
+            background: #7dd3fc;
+            color: #1e1b4b;
+            z-index: 10;
+        }
+        /* Posições das fases no mapa */
+        .stage1 { top: 50px; left: 40px; }
+        .stage2 { top: 120px; left: 140px; }
+        .stage3 { top: 200px; left: 90px; }
+        .stage4 { top: 280px; left: 180px; }
+        .stage5 { top: 100px; left: 280px; }
+        .stage6 { top: 250px; left: 320px; }
+        /* Linha conectando fases */
+        .line {
+            position: absolute;
+            background: #7dd3fc;
+            height: 3px;
+            border-radius: 2px;
+            transform-origin: left center;
+            box-shadow: 0 0 10px rgba(125, 211, 252, 0.3);
+        }
+        /* Decoração: Árvore e Coruja */
+        .tree-container {
+            position: fixed;
+            bottom: 0;
+            left: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+        .tree-container i {
+            font-size: 200px;
+            color: #7dd3fc;
+        }
+        .tree-container .owl {
+            font-size: 50px;
+            margin-bottom: -45px;
+            z-index: 2;
+        }
+        /* Decoração: Vila no fundo à direita */
+        .village-container {
+            position: fixed;
+            bottom: 0;
+            right: 40px;
+            display: flex;
+            align-items: flex-end;
+            pointer-events: none;
+            opacity: 0.4;
+            color: #7dd3fc;
+            z-index: -1;
+        }
+        /* Estilos individuais para as casas da vila */
+        .village-container .house-1 { font-size: 80px; margin-left: -15px; }
+        .village-container .house-2 { font-size: 110px; margin-left: -25px; }
+        .village-container .house-3 { font-size: 90px; margin-left: -10px; }
+        .village-container .house-4 { font-size: 70px; margin-left: -30px; }
+        /* Renas Animadas */
+        .reindeer-unit {
+            position: absolute;
+            opacity: 0.4;
+            /* Filtro para deixar o emoji azul claro e combinar com o tema */
+            filter: grayscale(100%) brightness(1.2) sepia(100%) hue-rotate(160deg) saturate(400%) blur(0.5px);
+            display: inline-block;
+            pointer-events: none;
+            transform: scaleX(-1); /* Gira as renas para olharem para a direita */
+        }
+        .reindeer-1 { bottom: 15%; font-size: 40px; animation: moveRight 40s linear infinite; animation-delay: -5s; }
+        .reindeer-2 { bottom: 5%; font-size: 55px; animation: moveRight 55s linear infinite; animation-delay: -20s; }
+        .reindeer-3 { bottom: 20%; font-size: 30px; animation: moveRight 48s linear infinite; animation-delay: -35s; }
+        .reindeer-4 { bottom: 10%; font-size: 45px; animation: moveRight 62s linear infinite; animation-delay: -10s; }
+        /* Nuvens Animadas */
+        .cloud-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+        .cloud {
+            position: absolute;
+            color: #7dd3fc;
+            opacity: 0.15;
+            filter: blur(2px);
+        }
+        .cloud-1 { top: 10%; font-size: 120px; animation: moveRight 45s linear infinite; animation-delay: -5s; }
+        .cloud-2 { top: 30%; font-size: 180px; animation: moveLeft 60s linear infinite; animation-delay: -15s; }
+        .cloud-3 { top: 55%; font-size: 90px; animation: moveRight 50s linear infinite; animation-delay: -25s; }
+        .cloud-4 { top: 20%; font-size: 140px; animation: moveRight 55s linear infinite; animation-delay: -35s; opacity: 0.1; }
+        .cloud-5 { top: 45%; font-size: 160px; animation: moveLeft 48s linear infinite; animation-delay: -10s; opacity: 0.1; }
+        .cloud-6 { top: 75%; font-size: 100px; animation: moveRight 65s linear infinite; animation-delay: -45s; opacity: 0.1; }
+        @keyframes moveRight {
+            from { left: -250px; }
+            to { left: 100vw; }
+        }
+        @keyframes moveLeft {
+            from { left: 100vw; }
+            to { left: -250px; }
+        }
+        /* Efeito de Neve */
+        .snowflake {
+            position: fixed;
+            top: -5vh;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            animation: fall linear infinite;
+            opacity: 0.8;
+        }
+        @keyframes fall {
+            0% { transform: translateY(0) translateX(0); }
+            50% { transform: translateY(50vh) translateX(20px); }
+            100% { transform: translateY(110vh) translateX(0); }
+        }
+        /* Caixa de informação */
+        .info-box {
+            background: var(--primary-color);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            min-width: 220px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            font-size: 1rem;
+            box-shadow: 0 6px 15px rgba(37, 99, 235, 0.4);
+        }
+        .info-box.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        /* Botão fechar info */
+        .close-btn {
+            position: absolute;
+            top: 6px;
+            right: 10px;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        /* Estilos da "Página" Sobre Mim (Overlay) */
+        .about-page-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-color);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            animation: fadeIn 0.4s ease;
+        }
+        .about-page-overlay.active {
+            display: flex;
+        }
+        .about-square {
+            background: white;
+            width: 90%;
+            max-width: 400px;
+            aspect-ratio: 1 / 1; /* Garante que seja um quadrado perfeito */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            text-align: center;
+            position: relative;
+        }
+        .about-square h2 { margin-bottom: 20px; color: #000000; font-size: 1.8rem; }
+        .about-square p { font-size: 1rem; margin-bottom: 10px; line-height: 1.5; color: #000000; }
+        .about-square strong { color: #000000; }
+        .back-btn-about { position: absolute; top: 20px; left: 20px; background: none; border: none; color: #7dd3fc; cursor: pointer; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Entre em contato comigo</h1>
+        <span class="profession">Clique nos ícones para me encontrar nas redes!</span>
+
+        <div class="map" id="map">
+            <!-- Fases -->
+            <div class="stage stage1" data-url="https://wa.me/5519982490241" data-info="WhatsApp: Vamos conversar agora!"><i class="fab fa-whatsapp"></i></div>
+            <div class="stage stage2" data-url="https://github.com/SEU_USUARIO" data-info="GitHub: Veja meus projetos e códigos."><i class="fab fa-github"></i></div>
+            <div class="stage stage3" data-url="https://linkedin.com/in/SEU_USUARIO" data-info="LinkedIn: Minha trajetória profissional."><i class="fab fa-linkedin"></i></div>
+            <div class="stage stage4" data-url="https://instagram.com/SEU_USUARIO" data-info="Instagram: Um pouco do meu dia a dia."><i class="fab fa-instagram"></i></div>
+            <div class="stage stage5" data-url="mailto:seuemail@dominio.com" data-info="E-mail: Envie uma mensagem profissional."><i class="fas fa-envelope"></i></div>
+            <div class="stage stage6" data-info="Minhas Skills: Formado em Python, com conhecimentos em JavaScript, CSS, C++, e Linux."><i class="fas fa-user"></i></div>
+
+            <!-- Linhas conectando fases -->
+            <div class="line" id="line1"></div>
+            <div class="line" id="line2"></div>
+            <div class="line" id="line3"></div>
+            <div class="line" id="line4"></div>
+            <div class="line" id="line5"></div>
+        </div>
+
+        <div class="info-box" id="infoBox">
+            <button class="close-btn" id="closeBtn">&times;</button>
+            <div id="infoText"></div>
+        </div>
+    </div>
+
+    <!-- Elemento que simula a nova página no mesmo lugar -->
+    <div class="about-page-overlay" id="aboutPage">
+        <div class="about-square">
+            <button class="back-btn-about" id="closeAbout"><i class="fas fa-arrow-left"></i> Voltar</button>
+            <h2>Sobre Mim</h2>
+            <p><strong>🎓 Formação:</strong><br>Especialista em Python</p>
+            <p><strong>🛠️ Conhecimentos:</strong><br>JavaScript, CSS, C++ e Linux</p>
+            <p style="margin-top: 10px; font-size: 0.85rem; color: #94a3b8;">Biel Portfólio &copy; 2026</p>
+        </div>
+    </div>
+
+    <!-- Nuvens de fundo -->
+    <div class="cloud-container">
+        <i class="fas fa-cloud cloud cloud-1"></i>
+        <i class="fas fa-cloud cloud cloud-2"></i>
+        <i class="fas fa-cloud cloud cloud-3"></i>
+        <i class="fas fa-cloud cloud cloud-4"></i>
+        <i class="fas fa-cloud cloud cloud-5"></i>
+        <i class="fas fa-cloud cloud cloud-6"></i>
+        <!-- Renas de fundo -->
+        <span class="reindeer-unit reindeer-1">🦌</span>
+        <span class="reindeer-unit reindeer-2">🦌</span>
+        <span class="reindeer-unit reindeer-3">🦌</span>
+        <span class="reindeer-unit reindeer-4">🦌</span>
+    </div>
+
+    <!-- Vila no fundo -->
+    <div class="village-container">
+        <i class="fas fa-house-chimney house-1"></i>
+        <i class="fas fa-house-chimney-window house-2"></i>
+        <i class="fas fa-house house-3"></i>
+        <i class="fas fa-house-chimney house-4"></i>
+        <i class="fas fa-tree" style="font-size: 40px; margin-left: 10px;"></i>
+        <i class="fas fa-house-flag" style="font-size: 95px; margin-left: -20px;"></i>
+        <i class="fas fa-tree" style="font-size: 50px; margin-left: 5px;"></i>
+    </div>
+
+    <!-- Partículas de Neve -->
+    <div class="snowflake" style="left: 10%; width: 4px; height: 4px; animation-duration: 7s; animation-delay: -2s;"></div>
+    <div class="snowflake" style="left: 25%; width: 6px; height: 6px; animation-duration: 9s; animation-delay: -5s;"></div>
+    <div class="snowflake" style="left: 40%; width: 3px; height: 3px; animation-duration: 6s; animation-delay: -1s;"></div>
+    <div class="snowflake" style="left: 55%; width: 5px; height: 5px; animation-duration: 8s; animation-delay: -3s;"></div>
+    <div class="snowflake" style="left: 70%; width: 4px; height: 4px; animation-duration: 10s; animation-delay: -6s;"></div>
+    <div class="snowflake" style="left: 85%; width: 6px; height: 6px; animation-duration: 7s; animation-delay: -4s;"></div>
+    <div class="snowflake" style="left: 15%; width: 3px; height: 3px; animation-duration: 11s; animation-delay: -2s;"></div>
+    <div class="snowflake" style="left: 95%; width: 5px; height: 5px; animation-duration: 8s; animation-delay: -7s;"></div>
+    <div class="snowflake" style="left: 50%; width: 4px; height: 4px; animation-duration: 9s; animation-delay: -1s;"></div>
+
+    <!-- Decoração fora do container principal -->
+    <div class="tree-container">
+        <span class="owl">🦉</span>
+        <i class="fas fa-tree"></i>
+    </div>
+
+    <script>
+        // Função para posicionar linhas entre fases
+        function positionLine(line, startElem, endElem) {
+            const startRect = startElem.getBoundingClientRect();
+            const endRect = endElem.getBoundingClientRect();
+            const mapRect = document.getElementById('map').getBoundingClientRect();
+
+            // Calcula posição relativa dentro do mapa
+            const x1 = startRect.left + startRect.width / 2 - mapRect.left;
+            const y1 = startRect.top + startRect.height / 2 - mapRect.top;
+            const x2 = endRect.left + endRect.width / 2 - mapRect.left;
+            const y2 = endRect.top + endRect.height / 2 - mapRect.top;
+
+            const length = Math.hypot(x2 - x1, y2 - y1);
+            const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+
+            line.style.width = length + 'px';
+            line.style.top = y1 + 'px';
+            line.style.left = x1 + 'px';
+            line.style.transform = `rotate(${angle}deg)`;
+        }
+
+        // Posiciona as linhas ao carregar e ao redimensionar
+        function positionAllLines() {
+            positionLine(document.getElementById('line1'), document.querySelector('.stage1'), document.querySelector('.stage2'));
+            positionLine(document.getElementById('line2'), document.querySelector('.stage2'), document.querySelector('.stage3'));
+            positionLine(document.getElementById('line3'), document.querySelector('.stage3'), document.querySelector('.stage4'));
+            positionLine(document.getElementById('line4'), document.querySelector('.stage2'), document.querySelector('.stage5'));
+            positionLine(document.getElementById('line5'), document.querySelector('.stage5'), document.querySelector('.stage6'));
+        }
+
+        window.addEventListener('load', positionAllLines);
+        window.addEventListener('resize', positionAllLines);
+
+        // Interação com as fases
+        const stages = document.querySelectorAll('.stage');
+        const infoBox = document.getElementById('infoBox');
+        const infoText = document.getElementById('infoText');
+        const closeBtn = document.getElementById('closeBtn');
+
+        stages.forEach(stage => {
+            stage.addEventListener('click', () => {
+                // Se for o ícone Sobre Mim (stage6), abre o overlay
+                if (stage.classList.contains('stage6')) {
+                    document.getElementById('aboutPage').classList.add('active');
+                } else {
+                    const url = stage.getAttribute('data-url');
+                    if (url) {
+                        window.open(url, '_blank');
+                    } else {
+                        infoText.textContent = stage.getAttribute('data-info');
+                        infoBox.classList.add('active');
+                    }
+                }
+            });
+        });
+
+        // Fecha a "página" e volta ao mapa
+        document.getElementById('closeAbout').addEventListener('click', () => {
+            document.getElementById('aboutPage').classList.remove('active');
+        });
+
+        closeBtn.addEventListener('click', () => {
+            infoBox.classList.remove('active');
+        });
+    </script>
+</body>
+</html>
